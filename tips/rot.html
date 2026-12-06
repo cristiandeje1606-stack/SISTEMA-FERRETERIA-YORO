@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:AB;src:url(fonts/archivo-black.woff2)}
+@font-face{font-family:FG;src:url(fonts/figtree-800.woff2)}
+@font-face{font-family:VB;src:url(fonts/vibes.woff2)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+body.prev{background:#2a2f38}
+.A{position:absolute}
+#tag{left:96px;top:790px;width:264px;height:206px;background:#fff8e7;border:6px solid #C8102E;border-radius:30px;box-shadow:0 10px 0 #7d0a1c;box-sizing:border-box;z-index:3;text-align:center;transform-origin:50% 100%}
+#tag svg{position:absolute;left:50%;top:-34px;width:44px;height:70px;margin-left:-22px}
+#tag .t{position:absolute;left:0;width:100%;top:34px;font:86px/1 AB;color:#C8102E;letter-spacing:2px}
+#tag .v{position:absolute;left:0;width:100%;top:124px;font:40px/1 VB;color:#0d5c32}
+#bar{left:340px;top:826px;width:1484px;height:150px;overflow:hidden;z-index:2}
+#barbg{position:absolute;inset:0;background:linear-gradient(90deg,#0a3a22,#0e5530 70%,#0b4428);border-top:5px solid #E3B341;border-bottom:5px solid #E3B341;box-sizing:border-box}
+#cane{position:absolute;left:0;top:0;width:46px;height:150px;background:repeating-linear-gradient(135deg,#C8102E 0 14px,#fff 14px 28px)}
+#l1w{position:absolute;left:84px;top:18px;width:1380px;height:76px;perspective:900px}
+.l1{position:absolute;left:0;top:0;font:62px/76px AB;color:#fff;white-space:nowrap;transform-origin:50% 50% -38px;backface-visibility:hidden}
+.l1.g{color:#FFD76A}
+#l2{position:absolute;left:86px;top:98px;font:34px/1 FG;color:#E3B341;white-space:nowrap;letter-spacing:.5px}
+.ch{display:inline-block}
+#snow{position:absolute;left:0;top:760px;width:1920px;height:320px;overflow:hidden;pointer-events:none;z-index:4}
+.sn{position:absolute;border-radius:50%;background:#fff}
+</style></head><body><div id="st">
+<div id="tag" class="A"><svg viewBox="0 0 120 190"><rect x="38" y="0" width="44" height="46" rx="6" fill="#d9a62e"/><rect x="38" y="14" width="44" height="5" fill="#8a6a1c"/><rect x="38" y="28" width="44" height="5" fill="#8a6a1c"/><path d="M60 44 C 112 60 118 120 88 160 C 76 178 70 188 60 188 C 50 188 44 178 32 160 C 2 120 8 60 60 44 Z" fill="#E3172F"/><ellipse cx="44" cy="96" rx="10" ry="26" fill="#fff" opacity=".6" transform="rotate(18 44 96)"/></svg><div class="t">TIPS</div><div class="v">de la Villa Navideña</div></div>
+<div id="bar" class="A"><div id="barbg"></div><div id="cane"></div><div id="l1w"></div><div id="l2"></div></div>
+<div id="snow"></div></div>
+<script>
+const P=new URLSearchParams(location.search),n=+(P.get('n')||0);if(P.get('prev'))document.body.classList.add('prev');
+const FR=['Viví la magia de la Navidad en familia','Llegá temprano y disfrutá sin prisa','Tomate la foto en el gran arco de luces','Probá la comida típica de la Villa','Cuidá a los niños en todo momento','Compartí la alegría con los tuyos','Las luces más bonitas de Colinas te esperan','¡Feliz Navidad y próspero Año Nuevo!'];
+const DUR=10;const $=s=>document.querySelector(s);
+function mk(txt,cls){const d=document.createElement('div');d.className='l1 '+cls;d.innerHTML=[...txt].map(c=>`<span class="ch">${c===' '?'&nbsp;':c}</span>`).join('');$('#l1w').appendChild(d);
+ if(d.scrollWidth>1370){d.style.fontSize=Math.floor(62*1370/d.scrollWidth)+'px'}return d}
+let A,B,tl;function build(){
+if(n===0){A=mk('TIPS DE LA VILLA NAVIDEÑA','g');$('#l2').textContent='Segmento especial · Gran Villa Navideña · San José de Colinas S.B.'}
+else{A=mk(FR[n-1],'');B=mk('TIPS DE LA VILLA NAVIDEÑA','g');$('#l2').textContent='Gran Villa Navideña · San José de Colinas S.B.'}
+let _s=5+n;const RR=()=>(_s=(_s*16807)%2147483647)/2147483647;const SN=[];
+for(let i=0;i<34;i++){const s=document.createElement('div');s.className='sn';const z=RR(),sz=3+z*6;s.style.width=s.style.height=sz+'px';s.style.opacity=.5+z*.5;$('#snow').appendChild(s);SN.push({s,x:RR()*1920,y0:RR()*320,sp:20+z*40,ph:RR()*6})}
+tl=gsap.timeline({paused:true});
+tl.fromTo('#tag',{scale:0,rotation:-14},{scale:1,rotation:0,duration:.7,ease:'back.out(2)'},0)
+  .fromTo('#tag svg',{y:-60,rotation:-40},{y:0,rotation:0,duration:.9,ease:'elastic.out(1,.4)'},.2)
+  .fromTo('#bar',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.75,ease:'expo.inOut'},.25)
+  .fromTo('#cane',{y:-150},{y:0,duration:.5,ease:'power3.out'},.6)
+  .fromTo('#snow',{opacity:0},{opacity:1,duration:.6},.4)
+  .fromTo(A.querySelectorAll('.ch'),{yPercent:110,opacity:0},{yPercent:0,opacity:1,duration:.5,stagger:.018,ease:'back.out(2)'},.75)
+  .fromTo('#l2',{opacity:0,x:40},{opacity:1,x:0,duration:.5,ease:'power2.out'},1.2)
+  .to('#tag',{scale:1.07,duration:.15,yoyo:true,repeat:1},1.3);
+if(B){tl.set(B,{rotationX:-90},0).to(A,{rotationX:90,duration:.55,ease:'power2.in'},5.2).fromTo(B,{rotationX:-90},{rotationX:0,duration:.6,ease:'back.out(1.6)'},5.7)
+  .to('#tag',{rotationY:360,duration:.8,ease:'power2.inOut'},5.5)}
+else{tl.to('#tag',{rotationY:360,duration:.8,ease:'power2.inOut'},5.0)}
+tl.to('#cane',{y:150,duration:.35,ease:'power2.in'},9.0).to('#bar',{clipPath:'inset(0 0 0 100%)',duration:.6,ease:'expo.in'},9.1).to('#snow',{opacity:0,duration:.4},9.2)
+  .to('#tag',{scale:0,rotation:14,duration:.45,ease:'back.in(2)'},9.45).to({},{duration:.01},DUR);
+}
+window.seek=t=>{tl.time(Math.min(t,DUR-.001),false);SN.forEach(o=>{o.s.style.transform=`translate(${o.x+Math.sin(t*1.3+o.ph)*14}px,${(o.y0+t*o.sp)%320}px)`});return Promise.resolve()};
+document.fonts.ready.then(()=>{build();seek(0);window.LISTO=true});
+</script></body></html>
