@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script src="nframes.js"></script>
+<script type="importmap">{"imports":{"three":"./lib3/package/build/three.module.js","three/addons/":"./lib3/package/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {TTFLoader} from 'three/addons/loaders/TTFLoader.js';
+import {Font} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+const W=1920,H=1080,TAU=Math.PI*2;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,u)=>a+(b-a)*u;
+const eo=x=>x>=1?1:1-Math.pow(2,-10*x),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ei=x=>x*x*x;
+const bo=(x,s=1.6)=>{x=cl(x);const c=s+1;return 1+c*Math.pow(x-1,3)+s*Math.pow(x-1,2)};
+let seed=3;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.95;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x02070f);scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const CD=5.4/Math.tan(15*Math.PI/180);const cam=new THREE.PerspectiveCamera(30,W/H,.5,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0x332233,.6));const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(-6,9,16);scene.add(key);
+const sweep=new THREE.PointLight(0xffffff,0,14,1.3);scene.add(sweep);
+const font=new Font(await new Promise(r=>new TTFLoader().load('fonts/archivo-black-latin-400-normal.woff',r)));
+const MAT={oro:new THREE.MeshPhysicalMaterial({color:0xffcf45,metalness:.55,roughness:.2,clearcoat:1,envMapIntensity:1.4}),oroS:new THREE.MeshPhysicalMaterial({color:0x8a5c0e,metalness:.7,roughness:.32,envMapIntensity:1}),
+ bl:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.22,clearcoat:1,envMapIntensity:.45}),blS:new THREE.MeshPhysicalMaterial({color:0x9fb8cc,roughness:.35,envMapIntensity:.3}),
+ rj:new THREE.MeshPhysicalMaterial({color:0xc4102a,roughness:.25,clearcoat:1,envMapIntensity:.3}),rjS:new THREE.MeshPhysicalMaterial({color:0x55050f,roughness:.4,envMapIntensity:.25})};
+function letters(str,size,mats,depth){const L=[];let x=0;for(const ch of str){if(ch===' '){x+=size*.34;continue}const g=new TextGeometry(ch,{font,size,depth:depth??size*.24,curveSegments:8,bevelEnabled:true,bevelThickness:size*.03,bevelSize:size*.022,bevelSegments:2});g.computeBoundingBox();const b=g.boundingBox,w=b.max.x-b.min.x;g.translate(-b.min.x-w/2,-size*.36,-(depth??size*.24)/2);const p=new THREE.Group();p.add(new THREE.Mesh(g,mats));p.userData.cx=x+w/2;L.push(p);x+=w+size*.05}const tw=x-size*.05;L.forEach((p,i)=>{p.userData.x=p.userData.cx-tw/2;p.userData.i=i});return {L,w:tw}}
+function textBlock(lines){const g=new THREE.Group();scene.add(g);const out=[];for(const [str,size,m,y] of lines){const T=letters(str,size,[MAT[m],MAT[m+'S']]);T.L.forEach(p=>{p.userData.y=y;g.add(p)});out.push(T)}return {g,lines:out}}
+// animación de letras: llegan desde la cámara girando; salen hacia arriba/cámara
+function animText(B,t,t0,t1,o={}){B.g.visible=t>=t0-.01&&t<t1+.8;if(!B.g.visible)return;let k=0;
+ B.lines.forEach((T,li)=>T.L.forEach(p=>{const st=t0+li*(o.lineGap??.35)+p.userData.i*(o.st??.04);const u=pr(t,st,st+.6),e=eo(u);seed=Math.floor(p.userData.x*97+li*13)+5;const r1=R()*2-1,r2=R()*2-1;
+  p.visible=u>0;p.position.set(p.userData.x+r1*(1-e)*3,p.userData.y+(1-bo(u,1.5))*-1.6,(1-e)*14);p.rotation.set((1-e)*-1.8,(1-e)*r2*2.5,(1-e)*r1*.6);
+  if(u>=1&&o.wave){p.position.y+=Math.sin(t*4-p.userData.i*.45)*.06}
+  const ou=pr(t,t1+p.userData.i*.02,t1+.45+p.userData.i*.02);if(ou>0){const q=ei(ou);p.position.z+=q*16;p.position.y+=q*r2*2;p.rotation.x+=q*2;p.rotation.y+=q*r1*3}}))}
+// texturas de cuadros
+const LOADER=new THREE.TextureLoader();const TEX=new Map();let NEED=null;
+const NF={1:0,7:0,8:0,10:0,11:0,12:0,13:0,6:0,3:0,5:0,9:0,4:0,15:0,17:0,18:0,2:0,19:0,14:0,16:0};
+function url(c,lt){const n=Math.max(1,Math.min(NF[c],Math.floor(lt*30)+1));return `fr/${c}/${String(n).padStart(4,'0')}.jpg`}
+function T(c,lt){const u=url(c,lt);if(NEED){NEED.add(u);return null}return TEX.get(u)||null}
+const vmat=()=>new THREE.MeshBasicMaterial({toneMapped:false,transparent:true});
+function plane(w,h){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),vmat());scene.add(m);return m}
+function setTex(m,c,lt){const tx=T(c,lt);if(tx){m.material.map=tx;m.material.needsUpdate=true}}
+// marco dorado para paneles
+function framed(w,h){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),vmat());g.add(p);const f=new THREE.Mesh(new THREE.BoxGeometry(w+.16,h+.16,.12),MAT.oro);f.position.z=-.08;g.add(f);scene.add(g);g.userData.p=p;return g}
+// sprites
+function tc(fn,s=128){const c=document.createElement('canvas');c.width=c.height=s;fn(c.getContext('2d'),s);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const dotT=tc((x,s)=>{const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,s,s)});
+const starT=tc((x,s)=>{x.translate(s/2,s/2);const g=x.createRadialGradient(0,0,0,0,0,s*.12);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,s*.12,0,TAU);x.fill();for(const [w,l,a,r] of [[3,s/2,1,0],[2,s*.32,.7,Math.PI/4]]){x.save();x.rotate(r);const lg=x.createLinearGradient(-l,0,l,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,`rgba(255,255,255,${a})`);lg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=lg;x.fillRect(-l,-w,2*l,2*w);x.rotate(Math.PI/2);x.fillRect(-l,-w,2*l,2*w);x.restore()}},256);
+const leakT=tc((x,s)=>{const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,190,90,.9)');g.addColorStop(.4,'rgba(255,90,60,.35)');g.addColorStop(1,'rgba(255,60,40,0)');x.fillStyle=g;x.fillRect(0,0,s,s)});
+const spr=(t,c=0xffffff,add=true)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,color:c,transparent:true,depthWrite:false,depthTest:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));s.renderOrder=10;scene.add(s);return s};
+const SNOW=[];for(let i=0;i<160;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotT,transparent:true,depthWrite:false,depthTest:false,opacity:.8}));s.renderOrder=11;scene.add(s);SNOW.push({s,x:lerp(-11,11,R()),y:lerp(-6,6,R()),z:lerp(-2,6,R()),sp:lerp(.4,1.1,R()),ph:R()*TAU,sz:lerp(.03,.11,R())})}
+const FLASH=spr(starT);const LEAK=spr(leakT);const RING=[];
+// Santa
+const santaTex=await LOADER.loadAsync('santa3d_c.png');santaTex.colorSpace=THREE.SRGBColorSpace;const santa=new THREE.Mesh(new THREE.PlaneGeometry(7,7*santaTex.image.height/santaTex.image.width),new THREE.MeshBasicMaterial({map:santaTex,transparent:true,depthWrite:false,toneMapped:false}));santa.renderOrder=9;scene.add(santa);
+const DUST=[];for(let i=0;i<110;i++)DUST.push(spr(i%3?dotT:starT,[0xffe08a,0xffffff,0xffc040][i%3]));
+// logos
+const escT=await LOADER.loadAsync('escudo_s.png');escT.colorSpace=THREE.SRGBColorSpace;const uneT=await LOADER.loadAsync('une_s.png');uneT.colorSpace=THREE.SRGBColorSpace;
+function medal(tex,isUne){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,.14,24,80),MAT.oro);g.add(ring);const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.46,1.46,.25,80),[MAT.oroS,new THREE.MeshPhysicalMaterial({color:0x0b2238,roughness:.3,clearcoat:1,envMapIntensity:.3}),MAT.oroS]);disc.rotation.x=Math.PI/2;g.add(disc);
+ const h=isUne?2.0*tex.image.height/tex.image.width:2.3,w=isUne?2.0:2.3*tex.image.width/tex.image.height;const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}));f.position.z=.14;g.add(f);scene.add(g);return g}
+const MED1=medal(escT,false),MED2=medal(uneT,true);
+
+// ======= OBJETOS POR ESCENA =======
+const BG=plane(19.2,10.8);const BG2=plane(19.2,10.8);BG2.position.z=-.01;
+const T1=textBlock([['SAN JOSÉ DE COLINAS',.7,'bl',1.1],['SE ILUMINA',1.55,'oro',-.9]]);
+const T2=textBlock([['LA GRAN',.75,'bl',1.55],['VILLA NAVIDEÑA',1.35,'oro',-.1]]);
+const GAL=[[8,'MAGIA',10],[10,'ILUSIÓN',11],[11,'ALEGRÍA',12],[12,'UNIÓN',13.5],[13,'COLOR',15],[6,'TRADICIÓN',16.5]].map(([c,w,t0],i)=>{const f=framed(7.2,4.05);const side=i%2?1:-1;f.position.set(side*4.6,(i%3-1)*.6,-i*9-6);f.rotation.y=-side*.42;const tb=textBlock([[w,.62,i%2?'oro':'rj',0]]);tb.g.position.set(side*4.6,-2.75+(i%3-1)*.6,-i*9-5.4);tb.g.rotation.y=-side*.42;return {f,c,tb,t0,side,i}});
+const CUBE=new THREE.Group();scene.add(CUBE);const CF=[3,5,9,4].map((c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(8.4,4.725),vmat());const a=i*Math.PI/2;m.position.set(Math.sin(a)*4.2,0,Math.cos(a)*4.2);m.rotation.y=a;CUBE.add(m);return {m,c}});
+const cubeEdge=new THREE.Mesh(new THREE.BoxGeometry(8.5,4.85,8.5),new THREE.MeshPhysicalMaterial({color:0xffcf45,metalness:.6,roughness:.25,wireframe:true}));CUBE.add(cubeEdge);
+const T4=textBlock([['UN ESPACIO CREADO',.62,'bl',3.75],['POR NUESTRA GENTE',.62,'oro',-3.75]]);
+const MONT=[[15,30,'PARA COMPARTIR','bl'],[17,32,'EN FAMILIA','oro'],[18,34,'NUESTRA GASTRONOMÍA','bl'],[2,36,'NUESTRA CULTURA','oro'],[19,38,'NUESTRA TRADICIÓN','bl']];
+const MP=MONT.map(()=>plane(19.2,10.8));const MT=MONT.map(([c,t0,s,m])=>textBlock([[s,1.0,m,-3.6]]));
+const SPL=[framed(9.2,5.18),framed(9.2,5.18)];
+const T6=textBlock([['¡COLINAS',1.3,'rj',1.0],['SOMOS TODOS!',1.3,'oro',-.75]]);
+const T7=textBlock([['GRAN VILLA NAVIDEÑA',.95,'oro',-1.95],['SAN JOSÉ DE COLINAS S.B.',.5,'bl',-3.05]]);
+const T7b=textBlock([['¡FELIZ NAVIDAD!',.8,'rj',3.3]]);
+
+// ======= RENDER =======
+function hide(){for(const o of [BG,BG2,CUBE,MED1,MED2,santa,...MP,...SPL])o.visible=false;GAL.forEach(g=>{g.f.visible=false;g.tb.g.visible=false});DUST.forEach(d=>d.visible=false)}
+function full(m,c,lt,z=0,s=1,op=1){m.visible=true;setTex(m,c,lt);m.position.set(0,0,z);m.scale.set(s,s,1);m.rotation.set(0,0,0);m.material.opacity=op}
+function santaFly(t,t0,t1,y0,y1,z){const u=pr(t,t0,t1);santa.visible=u>0&&u<1;if(!santa.visible)return;const e=eio(u);const P=v=>new THREE.Vector3(lerp(-17,17,v),lerp(y0,y1,v)+Math.sin(v*Math.PI)*1.2,z);const p=P(e);santa.position.copy(p);santa.position.y+=Math.sin(t*8)*.08;santa.rotation.set(0,0,.1+Math.sin(t*3)*.03);
+ seed=55;DUST.forEach((d,i)=>{const back=R();const q=e-back*.22;if(q<0)return;const pp=P(q);d.visible=true;d.position.set(pp.x-3.0+(R()-.5)*.8,pp.y-.9+(R()-.5)*.6-back*back*2,z);d.scale.setScalar((i%3?lerp(.08,.22,R()):lerp(.35,.8,R()))*(1-back*.6));d.material.opacity=(1-back)*.95})}
+function draw(t){hide();cam.position.set(0,0,CD);cam.lookAt(0,0,0);cam.fov=30;cam.updateProjectionMatrix();scene.background.set(0x02070f);let flash=0,leak=0;
+ // S1 0-4: toma 1 oscura + SAN JOSÉ DE COLINAS SE ILUMINA
+ if(t<4.4){const op=pr(t,.2,1.4)*.55+pr(t,3.4,4)*.45;full(BG,1,t,0,1.06+t*.02,op);flash+=Math.max(0,1-Math.abs(t-4)/.18)}
+ animText(T1,t,.6,3.7,{st:.035,lineGap:.6});
+ // S2 4-10: toma 7 + LA GRAN VILLA NAVIDEÑA + Santa
+ if(t>=3.95&&t<10.4){const lt=t-4;full(BG,7,lt,0,1.12-lt*.012);cam.position.x=Math.sin(lt*.4)*.3}
+ animText(T2,t,4.3,8.9,{st:.04,lineGap:.4,wave:true});santaFly(t,6.0,9.6,2.6,4.2,1.5);
+ if(t>=9.8&&t<10.3)flash+=1-Math.abs(t-10)/.3;
+ // S3 10-22: galería 3D, cámara que vuela por un pasillo
+ if(t>=10&&t<22.3){const u=pr(t,10,22);cam.position.set(Math.sin(u*TAU*1.5)*.8,.3+Math.sin(u*TAU)*.3,8-u*52);cam.lookAt(Math.sin(u*TAU*1.5+.4)*.5,0,cam.position.z-20);
+  GAL.forEach(g=>{g.f.visible=true;setTex(g.f.userData.p,g.c,t-10);const lt=t-g.t0;g.f.userData.p.material.opacity=1;g.tb.g.visible=t>g.t0;animText(g.tb,t,g.t0+.2,99,{st:.035})});
+  scene.background.set(0x040c1a)}
+ // S4 22-30: cubo giratorio con 4 tomas
+ if(t>=21.9&&t<30.3){CUBE.visible=true;const lt=t-22;const k=Math.floor(lt/2),ph=lt-k*2;const turn=(k+eo(pr(ph,1.4,2.0)))*Math.PI/2;CUBE.rotation.set(.12*Math.sin(lt*.6),-turn,0);CUBE.position.set(0,.1,-4.2-ei(pr(t,22,22.6))*0+ (1-eo(pr(t,22,23)))*-20);
+  CF.forEach(f=>setTex(f.m,f.c,lt));cam.position.set(0,1.0,CD+2);cam.lookAt(0,0,-4.2);scene.background.set(0x050a14)}
+ animText(T4,t,22.6,29.4,{st:.03,lineGap:.5});
+ // S5 30-40: montaje con tarjetas que salen hacia la cámara
+ MONT.forEach(([c,t0],i)=>{const t1=t0+2;if(t<t0-.05||t>t1+.6)return;const lt=t-t0;const out=pr(t,t1,t1+.5);full(MP[i],c,lt,out*9,1.05+lt*.02,1-out*.9);MP[i].rotation.set(out*.25,out*-.35,0);MP[i].renderOrder=100-i;
+  if(out>0)flash+=(1-out)*.25;animText(MT[i],t,t0+.15,t1-.1,{st:.03})});
+ // S6 40-50: pantalla dividida que se abre a una sola
+ if(t>=39.9&&t<50.3){const lt=t-40;const op=eo(pr(t,40,41));const merge=eio(pr(t,45,46.2));
+  SPL.forEach((f,i)=>{f.visible=true;const c=i?16:14;setTex(f.userData.p,c,lt);const side=i?1:-1;f.position.set(side*lerp(4.8,0,merge)*op+side*(1-op)*14,0,lerp(0,i? -3:.2,merge));f.rotation.y=-side*lerp(.18,0,merge);const s=lerp(1,2.1,merge)*(i&&merge>.5?1:1);f.scale.set(s,s,1);f.visible=!(i&&merge>.98)});
+  leak+=Math.sin(pr(t,44.8,46.5)*Math.PI)}
+ animText(T6,t,46.4,49.4,{st:.05,lineGap:.35,wave:true});
+ // S7 50-60: cierre con escudo, logo del canal y Santa
+ if(t>=49.9){scene.background.set(0x061226);const u=eo(pr(t,50,51.2));MED1.visible=MED2.visible=true;MED1.position.set(lerp(-14,-3.2,u),1.15,0);MED2.position.set(lerp(14,3.2,u),1.15,0);MED1.rotation.y=(1-u)*Math.PI*3+Math.sin(t)*.15;MED2.rotation.y=-(1-u)*Math.PI*3-Math.sin(t)*.15;const sc=bo(pr(t,50,51.2),1.4);MED1.scale.setScalar(sc);MED2.scale.setScalar(sc);
+  santaFly(t,52.2,55.8,4.4,3.8,-2);flash+=Math.max(0,1-Math.abs(t-51.2)/.25)}
+ animText(T7,t,50.9,99,{st:.03,lineGap:.45,wave:true});animText(T7b,t,51.6,99,{st:.04});
+ // luz que barre los textos 3D
+ const sw=[[1.8,3.2],[5.8,7.2],[25,26.5],[47.5,48.8],[53,54.5],[57,58.5]].map(([a,b])=>pr(t,a,b)).find(v=>v>0&&v<1);sweep.intensity=sw?60*Math.sin(sw*Math.PI):0;sweep.position.set(lerp(-12,12,sw||0)+cam.position.x,1.5,cam.position.z-CD+4);
+ // destellos y fugas de luz
+ FLASH.visible=flash>0.01;FLASH.position.copy(cam.position).add(new THREE.Vector3(0,0,-6));FLASH.scale.setScalar(flash*9);FLASH.material.opacity=cl(flash);
+ LEAK.visible=leak>.01;LEAK.position.copy(cam.position).add(new THREE.Vector3(2,1,-5));LEAK.scale.setScalar(9);LEAK.material.opacity=cl(leak)*.7;
+ // nieve frente a la cámara
+ SNOW.forEach(f=>{const y=((f.y+6-f.sp*t)%12+12)%12-6;f.s.position.set(cam.position.x+f.x+Math.sin(t*.8+f.ph)*.3,cam.position.y+y,cam.position.z-CD+f.z);f.s.scale.setScalar(f.sz);f.s.material.opacity=t<.3?0:.8});
+ // fundido final
+ renderer.render(scene,cam)}
+window.render=async function(t){NEED=new Set();try{draw(t)}catch(e){}const need=NEED;NEED=null;
+ await Promise.all([...need].filter(u=>!TEX.has(u)).map(u=>LOADER.loadAsync(u).then(tx=>{tx.colorSpace=THREE.SRGBColorSpace;TEX.set(u,tx)}).catch(()=>{})));
+ for(const [u,tx] of TEX){if(!need.has(u)){tx.dispose();TEX.delete(u)}}draw(t)};
+// número de cuadros por toma (lo inyecta el script)
+Object.assign(NF,window.NFRAMES||{});
+await window.render(0);window.ready=true;
+</script></body></html>
