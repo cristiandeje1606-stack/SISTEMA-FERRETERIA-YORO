@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:AB;src:url(fonts/archivo-black.woff2)}
+@font-face{font-family:AN;src:url(fonts/anton.woff2)}
+@font-face{font-family:FG;src:url(fonts/figtree-800.woff2)}
+@font-face{font-family:NU;src:url(fonts/nunito-900.woff2)}
+@font-face{font-family:VB;src:url(fonts/vibes.woff2)}
+@font-face{font-family:PF;src:url(fonts/playfair-900i.woff2)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+body.prev{background:#223}
+#stage{position:absolute;inset:0}
+.abs{position:absolute}
+#bar{left:96px;top:806px;width:1728px;height:196px}
+#plate{left:0;top:0;width:250px;height:196px;display:flex;align-items:center;justify-content:center;z-index:3}
+#plate img{max-width:210px;max-height:170px}
+#panel{left:240px;top:18px;width:1488px;height:160px;overflow:hidden}
+#card{left:262px;top:-30px;width:360px;height:216px;z-index:4;perspective:900px}
+#cardin{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.ci{position:absolute;inset:0;background-size:cover;background-position:center;backface-visibility:hidden}
+#sweep{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#sweep i{position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+#txt{left:400px;top:0;width:1060px;height:160px}
+.it{position:absolute;left:0;top:0;width:100%;height:160px}
+.t1{position:absolute;left:0;top:14px;white-space:nowrap;line-height:1}
+.t2{position:absolute;left:2px;top:96px;white-space:nowrap;line-height:1}
+.ch{display:inline-block;will-change:transform}
+#tab{left:250px;top:-46px;height:42px;padding:0 22px;display:flex;align-items:center;white-space:nowrap}
+#fin{left:400px;top:0;width:1060px;height:160px}
+/* ===== PROAUDIH: cine y tecnología ===== */
+.pa #plate{background:linear-gradient(160deg,#121a33,#0A0F1E);border:2px solid #3DE0FF;box-shadow:0 0 30px rgba(61,224,255,.35)}
+.pa #panel{background:linear-gradient(90deg,rgba(10,15,30,.94),rgba(18,28,60,.92) 70%,rgba(59,113,251,.85));border-top:3px solid #3DE0FF;border-bottom:3px solid #3B71FB}
+.pa #card .ci{border:3px solid #3DE0FF;box-shadow:0 0 40px rgba(61,224,255,.45)}
+.pa .t1{font:64px AB;color:#fff;letter-spacing:1px;text-shadow:0 0 18px rgba(61,224,255,.35)}
+.pa .t2{font:38px FG;color:#3DE0FF;letter-spacing:.5px}
+.pa #tab{background:#3B71FB;color:#fff;font:26px FG;letter-spacing:3px;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+/* ===== COMANDO ROJO: parrilla urbana ===== */
+.cr #plate{background:#0b0b0b;transform:skewX(-10deg);border-left:10px solid #E3132B}
+.cr #plate img{transform:skewX(10deg);max-width:228px}
+.cr #panel{background:linear-gradient(90deg,#0b0b0b 0%,#151515 60%,#5a0610 100%);transform:skewX(-10deg);border-bottom:6px solid #E3132B}
+.cr #card{transform:skewX(-10deg)}
+.cr #card .ci{border:4px solid #fff;box-shadow:12px 12px 0 #E3132B}
+.cr .t1{font:80px AN;color:#fff;letter-spacing:2px;top:6px;text-transform:uppercase}
+.cr .t1 em{font-style:normal;color:#E3132B}
+.cr .t2{font:36px FG;color:#ffd5d9;top:100px}
+.cr #tab{background:#E3132B;color:#fff;font:30px AN;letter-spacing:3px;transform:skewX(-10deg)}
+/* ===== ENTRE TRES SABORES: sticker navideño ===== */
+.ts #plate{background:#fff;border-radius:34px;box-shadow:0 10px 0 #b8902f,0 16px 30px rgba(0,0,0,.4);border:5px solid #1f7a3d;flex-direction:column}
+.ts #panel{background:linear-gradient(180deg,#fffaf0,#f6ead2);border-radius:28px;border:6px solid #C8102E;box-shadow:0 8px 0 #1f7a3d}
+.ts #card .ci{border-radius:26px;border:7px solid #fff;box-shadow:0 10px 0 #C8102E,0 18px 30px rgba(0,0,0,.35)}
+.ts .t1{font:66px NU;color:#C8102E;top:16px;text-shadow:3px 3px 0 #fff,5px 5px 0 rgba(0,0,0,.15)}
+.ts .t2{font:38px NU;color:#1f7a3d;top:94px}
+.ts #tab{background:#1f7a3d;color:#fff;font:28px NU;border-radius:16px 16px 0 0;letter-spacing:1px}
+.tsname{font:900 34px/0.95 NU;text-align:center}
+.tsname .e{font:42px VB;color:#1f7a3d;display:block;margin-bottom:-4px}
+.tsname .r{color:#C8102E;font-size:52px;display:block;-webkit-text-stroke:2px #fff;paint-order:stroke}
+.tsname .s{color:#C9A227;font-size:40px;display:block;letter-spacing:1px}
+#snow{position:absolute;inset:0;pointer-events:none}
+.sn{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 6px #fff}
+</style></head><body><div id="stage"><div id="bar" class="abs">
+<div id="tab" class="abs"></div>
+<div id="panel" class="abs"><div id="txt" class="abs"></div><div id="fin" class="abs"></div><div id="sweep"><i></i></div></div>
+<div id="plate" class="abs"></div>
+<div id="card" class="abs"><div id="cardin"></div></div>
+</div><div id="snow"></div></div>
+<script>
+const P=new URLSearchParams(location.search),C=P.get('c')||'pa';if(P.get('prev'))document.body.classList.add('prev');
+const CFG={
+pa:{tab:'NUESTROS SERVICIOS',plate:'<img src="logos/pa_logo.png">',dt:2.3,items:[
+['VIDEO Y SPOTS DE TV','Producción profesional de comerciales','pa_video.jpg'],
+['DISEÑO GRÁFICO Y LOGOS','Identidad de marca que vende','pa_diseno.jpg'],
+['REDES SOCIALES','Contenido y publicidad que conecta','pa_redes.jpg'],
+['PÁGINAS WEB','Tu negocio abierto las 24 horas','pa_web.jpg'],
+['SISTEMAS DE FACTURACIÓN','Ventas e inventario con Orkidea','pa_fact.jpg'],
+['APPS A LA MEDIDA','Sistemas para tu empresa','pa_app.jpg'],
+['INTELIGENCIA ARTIFICIAL','Chatbots y automatización','pa_ia.jpg'],
+['LOCUCIÓN Y AUDIO','Voces, jingles y cuñas de radio','pa_audio.jpg'],
+['TOMAS CON DRONE','Imágenes aéreas de cine','pa_drone.jpg'],
+['SISTEMAS PARA TV Y RADIO','Automatización de cabina','pa_tv.jpg']],
+fin:`<div class="t2" style="top:10px;font-size:30px;color:#fff;letter-spacing:4px">TRANSFORMAMOS TU VISIÓN EN TECNOLOGÍA · VISITANOS</div>
+<div class="t1" id="web" style="top:46px;font-size:88px;color:#fff">www.<span style="color:#3DE0FF">proaudih</span>.com</div>
+<div class="t2" style="top:126px;font-size:28px;color:#93B1FD;left:4px">+504 9741-7560 · +504 9350-3349</div>`,finimg:'pa_logo_card'},
+cr:{tab:'VILLA NAVIDEÑA',plate:'<img src="logos/cr_logo.png">',dt:2.9,items:[
+['¡LA GRAN VENTA DE <em>CARNES</em>!','Las mejores carnes de la Villa Navideña','cr_steak.jpg'],
+['ASADOS A LA <em>PARRILLA</em>','Jugosos y listos para probar','cr_asado.jpg'],
+['LA MEJOR <em>COMIDA</em>','Disfrutá el sabor de la Navidad','cr_grill.jpg'],
+['BAR <em>TODA LA NOCHE</em>','Abierto hasta el final de la fiesta','cr_bar.jpg'],
+['BEBIDAS <em>PREPARADAS</em>','Las mejores, hechas al momento','cr_cocteles.jpg'],
+['BAR <em>COMPLETO</em>','Todo lo que necesitás','cr_copas.jpg'],
+['LA MEJOR <em>ATENCIÓN</em>','Calidad en cada detalle','cr_margarita.jpg'],
+['FRENTE A <em>BANCO DE OCCIDENTE</em>','En la esquina opuesta · Villa Navideña','cr_parrilla.jpg']],
+fin:`<div class="t2" style="top:8px;font-size:32px;color:#fff;letter-spacing:3px">DISFRUTÁ ESTA NAVIDAD CON LO MEJOR DE</div>
+<div class="t1" id="web" style="top:42px;font-size:84px">LAS <em>CARNES</em> Y EL <em>BAR</em></div>
+<div class="t2" style="top:128px;font-size:28px;color:#ffd5d9">Esquina opuesta a Banco de Occidente · Villa Navideña</div>`,finimg:'cr_logo_card'},
+ts:{tab:'¡LISTO PA\' LLEVAR!',plate:'<div class="tsname"><span class="e">Entre</span><span class="r">TRES</span><span class="s">SABORES</span></div>',dt:2.3,snow:1,items:[
+['CARNE ASADA','Con tortilla, bien servida','ts_asada.jpg'],
+['PERROS CALIENTES','Calientitos y con todo','ts_hotdog.jpg'],
+['NACHOS','Con queso y salsa','ts_nachos.jpg'],
+['CHURROS PREPARADOS','Con salsa, queso y chile','ts_chips.jpg'],
+['SOPAS','Calientitas para la noche','ts_sopa.jpg'],
+['JUGOS NATURALES','Fresquitos y de fruta','ts_jugo.jpg'],
+['SANGRÍA','Para brindar en la Villa','ts_sangria.jpg'],
+['ENSALADA Y COCTEL DE FRUTAS','Fruta fresca preparada','ts_fruta.jpg'],
+['GOMITAS PREPARADAS','Dulces, ácidas y picositas','ts_gomitas.jpg'],
+['PASTELES Y POSTRES','El toque dulce de la Navidad','ts_pastel.jpg']],
+fin:`<div class="t2" style="top:10px;font-size:32px;color:#1f7a3d">¡Te esperamos en la Villa Navideña!</div>
+<div class="t1" id="web" style="top:46px;font-size:76px">Un mundo de sabores y antojitos</div>
+<div class="t2" style="top:126px;font-size:28px;color:#8a6d1c">Esquina de Banco de Occidente · Colinas, Santa Bárbara</div>`,finimg:'ts_name_card'}};
+const K=CFG[C];document.body.classList.add(C);
+const $=s=>document.querySelector(s);
+$('#tab').textContent=K.tab;$('#plate').innerHTML=K.plate;
+const T0=1.2,N=K.items.length,DT=K.dt,TF=T0+N*DT,DUR=30;window.VIDEO={dur:DUR};window.DUR=DUR;
+function split(el){const out=[];const walk=(n,wrapCls)=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.textContent=ch===' '?' ':ch;f.appendChild(s);out.push(s)});n.replaceChild(f,c)}else walk(c)})};walk(el);return out}
+// tarjetas
+const cardin=$('#cardin'),txt=$('#txt');
+const imgs=K.items.map(i=>'img/'+i[2]);
+const cards=imgs.map(u=>{const d=document.createElement('div');d.className='ci';d.style.backgroundImage=`url(${u})`;d.style.opacity=0;cardin.appendChild(d);return d});
+const finCard=document.createElement('div');finCard.className='ci';finCard.style.opacity=0;finCard.style.display='flex';finCard.style.alignItems='center';finCard.style.justifyContent='center';
+finCard.style.background=C==='pa'?'radial-gradient(circle,#1d2c5c,#0A0F1E)':C==='cr'?'#0b0b0b':'#fff';
+finCard.innerHTML=C==='ts'?'<div class="tsname" style="transform:scale(1.25)"><span class="e">Entre</span><span class="r">TRES</span><span class="s">SABORES</span></div>':`<img src="logos/${C}_logo.png" style="max-width:${C==='pa'?'150px':'300px'};max-height:180px">`;
+cardin.appendChild(finCard);
+const items=K.items.map(([a,b])=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<div class="t1">${a}</div><div class="t2">${b}</div>`;txt.appendChild(d);const t1=d.querySelector('.t1'),t2=d.querySelector('.t2');
+ // auto-encoger si no cabe
+ const W=1040;requestAnimationFrame(()=>{});return {d,t1,t2,c1:null,c2:null}});
+const fin=$('#fin');fin.innerHTML=K.fin;fin.style.opacity=0;
+// nieve (solo Tres Sabores)
+const SN=[];if(K.snow){for(let i=0;i<46;i++){const s=document.createElement('div');s.className='sn';const sz=4+Math.random()*7;s.style.width=s.style.height=sz+'px';$('#snow').appendChild(s);SN.push({s,x:Math.random()*1920,y0:Math.random()*1080,sp:30+Math.random()*60,ph:Math.random()*6})}}
+const tl=gsap.timeline({paused:true});
+function fit(el,W){const w=el.scrollWidth;if(w>W){const k=W/w;el.style.transform=`scale(${k})`;el.style.transformOrigin='left center'}}
+function build(){
+ items.forEach(o=>{fit(o.t1,1040);fit(o.t2,1040);o.c1=split(o.t1);o.c2=split(o.t2)});fit(fin.querySelector('#web'),1040);
+ const ease=C==='ts'?'back.out(2.2)':C==='cr'?'power4.out':'expo.out';
+ // entrada de la barra
+ gsap.set('#bar',{opacity:1});
+ tl.from('#plate',{scale:0,rotation:C==='ts'?-25:0,x:C==='cr'?-300:0,duration:.6,ease:'back.out(1.8)'},0)
+   .from('#panel',{clipPath:'inset(0 100% 0 0)',duration:.7,ease:'expo.inOut'},.15)
+   .from('#tab',{y:50,opacity:0,duration:.45,ease},.55)
+   .from('#card',{y:260,opacity:0,duration:.6,ease},.6);
+ items.forEach((o,i)=>{const t=T0+i*DT,te=t+DT;const cd=cards[i];
+  tl.set(cd,{opacity:1},t-.02).fromTo(cd,{rotationY:-90},{rotationY:0,duration:.5,ease:'power3.out'},t)
+    .fromTo(cd,{scale:1.18},{scale:1,duration:DT,ease:'none'},t)
+    .fromTo('#sweep i',{left:'-60%'},{left:'130%',duration:.7,ease:'power2.inOut'},t+.15)
+    .set(o.d,{opacity:1},t)
+    .fromTo(o.c1,{yPercent:C==='ts'?0:120,scale:C==='ts'?0:1,opacity:0},{yPercent:0,scale:1,opacity:1,duration:.5,stagger:.022,ease},t+.05)
+    .fromTo(o.c2,{x:40,opacity:0},{x:0,opacity:1,duration:.4,stagger:.01,ease:'power2.out'},t+.3);
+  const last=i===N-1;
+  tl.to(o.c1,{yPercent:-120,opacity:0,duration:.3,stagger:.01,ease:'power2.in'},te-.32)
+    .to(o.c2,{opacity:0,duration:.25},te-.3)
+    .to(cd,{rotationY:90,duration:.3,ease:'power2.in'},te-.3).set(cd,{opacity:0},te).set(o.d,{opacity:0},te);
+ });
+ // final con énfasis
+ tl.set(finCard,{opacity:1},TF).fromTo(finCard,{rotationY:-90},{rotationY:0,duration:.55,ease:'back.out(1.6)'},TF)
+   .to('#tab',{opacity:0,duration:.2},TF-.3).call(()=>{},null,TF)
+   .set(fin,{opacity:1},TF);
+ const fc=split(fin.querySelector('#web'));const fo=[...fin.children].filter(x=>x.id!=='web');
+ tl.fromTo(fc,{yPercent:130,opacity:0,rotationX:-80},{yPercent:0,opacity:1,rotationX:0,duration:.6,stagger:.03,ease},TF+.15)
+   .fromTo(fo,{y:24,opacity:0},{y:0,opacity:1,duration:.5,stagger:.2,ease:'power2.out'},TF+.5)
+   .fromTo('#sweep i',{left:'-60%'},{left:'130%',duration:.9,ease:'power2.inOut'},TF+1.0)
+   .to(fc,{scale:1.12,duration:.18,yoyo:true,repeat:1,stagger:.02,ease:'power1.inOut'},TF+2.0)
+   .fromTo('#sweep i',{left:'-60%'},{left:'130%',duration:.9,ease:'power2.inOut'},TF+3.0)
+   .to(fc,{scale:1.12,duration:.18,yoyo:true,repeat:1,stagger:.02,ease:'power1.inOut'},TF+3.8);
+ // salida
+ tl.to('#card',{y:260,opacity:0,duration:.4,ease:'power3.in'},DUR-.9)
+   .to('#panel',{clipPath:'inset(0 0 0 100%)',duration:.55,ease:'expo.in'},DUR-.75)
+   .to('#plate',{scale:0,duration:.35,ease:'back.in(2)'},DUR-.45);
+ tl.to({},{duration:.01},DUR);
+}
+function snow(t){SN.forEach(o=>{const y=(o.y0+t*o.sp)%1080;o.s.style.transform=`translate(${o.x+Math.sin(t*1.3+o.ph)*20}px,${y}px)`})}
+window.seek=t=>{tl.time(Math.min(t,DUR-.001),false);snow(t);return Promise.resolve()};
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})),...imgs.map(u=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=u}))]).then(()=>{build();seek(0);window.LISTO=true});
+</script></body></html>
